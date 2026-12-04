@@ -154,13 +154,16 @@ rewrite)을 시도할 위험이 실제로 있었습니다. 그래서
    있어 `timeout`을 넉넉히 잡습니다. `SessionStart`/`SessionEnd` 둘 다
    `matcher`는 생략해도 모든 경우(startup/resume/clear 등)에 걸립니다.
 
-3. `.claude/memory/`와 `.claude/memory/inbox/`를 만듭니다. **`inbox/`를
-   gitignore하지 마세요** — SessionEnd가 이 파일을 실제로 `git commit`
-   하므로, gitignore하면 애초에 커밋 자체가 실패합니다 (git이 무시된
-   경로에 add하는 걸 거부함). 대신 이는 원본 대화 캡처가 결국 이
-   저장소의 git 히스토리에 (커밋 상태로, 그리고 보통은 이후 어느 시점의
-   push로) 남는다는 뜻이므로, public 저장소이거나 다른 사람이 히스토리를
-   볼 수 있는 곳이라면 설치 전에 사용자에게 이 점을 확인하세요.
+3. `.claude/memory/`와 `.claude/memory/inbox/`를 만듭니다. `inbox/`를
+   gitignore할지는 저장소 공개 여부로 고르고, 설치 전에 사용자에게 확인하세요.
+   - **gitignore하지 않음** (비공개 저장소): SessionEnd가 inbox 파일을
+     `git commit`하므로 원본 대화 캡처가 git 히스토리에 (커밋 상태로, 보통은
+     이후 push로) 남습니다.
+   - **gitignore함** (public 저장소이거나 다른 사람이 히스토리를 볼 수
+     있는 곳): 훅의 `git add`는 `-f` 없이 무시된 경로에서 실패하고 그냥
+     끝나므로 inbox는 커밋되지 않습니다. 다음 세션 시작 때 디스크에서
+     읽는 것은 그대로라 기억은 유지됩니다. (예: my-skills 저장소 `fff1a10`
+     커밋이 `.gitignore`에 `.claude/memory/inbox/`를 넣음)
    `session-log.md`는 정제된 요약이라 커밋해서 팀원과 공유해도 되는지도
    마찬가지로 사용자 선호에 맡기세요.
 4. `jq`가 설치돼 있는지 확인하세요 (`command -v jq`) — 두 스크립트 모두

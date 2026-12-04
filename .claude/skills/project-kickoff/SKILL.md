@@ -71,7 +71,7 @@ description: Before starting substantive work on a new project (or re-scoping an
 가드레일 없이 빠르게 만든 프로토타입은 에이전트가 **가장 편한 방법**으로 문제를 풀어서,
 시간이 지나면 아무도 이해하지 못하는 지름길 덩어리가 된다. 새 프로젝트가 가장 위험한
 이유는 이때 가드레일이 하나도 없기 때문이고, 가장 큰 기회인 이유는 지금이 가드레일을 걸
-가장 싼 시점이기 때문이다. (근거: `~/.claude/references/agent-trust-lauren-tan.md` 7~9부)
+가장 싼 시점이기 때문이다. (근거: `~/Documents/harness/harness-baseline/claude/references/agent-trust-lauren-tan.md` 7~9부)
 
 에이전트는 가까운 패턴을 베끼고, 열려 있는 파일에 끼워 넣고, 컴파일만 되면 가장 짧은 길을
 고른다. 이 버릇을 프롬프트로 고치려 하지 말고, **가장 쉬운 길이 곧 올바른 길이 되게** 구조를

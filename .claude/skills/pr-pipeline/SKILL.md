@@ -1,6 +1,6 @@
 ---
 name: pr-pipeline
-description: Run a finished feature branch through the whole PR pipeline so a person only reads the PRs that need one - repo checks, a headless review agent (claude -p, no shell, writes only fix files and the body) whose sure fixes the pipeline commits, with questions and the PR body, the pr-merge-danger body check against the real diff and the user's one-way rules, push and PR, CI, then a merge verdict. Auto-merges only when the repo opted in and every condition holds (checks and CI green, two-way door, no one-way signal, no review question, small, no protected path); otherwise the PR stays open with the reasons as a comment. Use when an agent finishes work on a branch, when the user says to open or ship a PR, when agent PRs pile up, or when setting up "humans only review one-way doors" for a repo. Needs <repo>/.claude/pr-pipeline.json.
+description: Run a finished feature branch through the whole PR pipeline so a person only reads the PRs that need one - repo checks, a headless review agent (claude -p, no shell, writes only fix files and the body) whose sure fixes the pipeline commits, with questions and the PR body, the pr-merge-danger body check against the real diff and the user's one-way rules, push and PR, CI, then a merge verdict. Auto-merges only when the repo opted in and every condition holds (checks and CI green, two-way door, no one-way signal, no review question, small, no protected path); otherwise the PR stays open with the reasons as a comment. Per the user's constitution (C5), a non-dry run (push, PR, verdict comment) starts only after the user okays it in this conversation, and merging waits for the user's explicit yes even when every condition holds; the claude -p calls follow C21 (cost check, one minimal run, estimate and stop line confirmed) before the first run. Use when an agent finishes work on a branch, when the user says to open or ship a PR, when agent PRs pile up, or when setting up "humans only review one-way doors" for a repo. Needs <repo>/.claude/pr-pipeline.json.
 ---
 
 # PR Pipeline — 사람은 판정이 보낸 PR 만 본다
@@ -17,6 +17,7 @@ description: Run a finished feature branch through the whole PR pipeline so a pe
 
 - 에이전트(또는 내가)가 기능 브랜치의 일을 끝냈다.
 - 사용자가 "PR 올려 줘", "보내 줘", "머지할 수 있게 해 줘"라고 했다.
+  - 이 말은 파이프라인을 돌리라는 신호다. 머지 허락은 아니다. push·PR·댓글·머지는 아래 «사용자 확답»대로 따로 묻는다.
 - 에이전트 PR 이 쌓이고 사람이 다 못 본다.
 - 저장소에 "사람은 one-way 만 본다"를 처음 세운다.
 
@@ -77,23 +78,36 @@ preflight ─▶ checks ─▶ review(claude -p) ─▶ checks again ─▶ door
 하나라도 어긋나면 PR 은 열린 채 남고, 어긋난 조건 전부가 PR 댓글("pr-pipeline 판정")과 출력에 적힌다.
 `auto_merge` 가 꺼져 있으면 조건을 다 맞아도 머지하지 않고 "조건 충족"만 적는다 — 사람이 한 마디로 머지한다.
 
+**사용자 확답 (헌법 C5)**
+
+- 스크립트는 `--dry-run` 이 아니면 push·PR 열기·판정 댓글 게시를 한 번에 한다. 모두 남이 보는 일이다.
+  - 먼저 `--dry-run` 결과(판정·이유·본문)를 사용자에게 보여 주고, 이번 대화에서 확답을 받은 뒤에만 `--dry-run` 없이 돌린다.
+- 머지는 조건을 다 맞아도 사용자 확답 뒤에만 한다.
+  - `auto_merge` 는 `false` 로 둔다. 판정 "조건 충족"을 보여 주고, 사용자가 허락하면 `gh pr merge <번호> --merge`.
+  - `auto_merge: true` 는 묻지 않고 머지하므로, 사용자가 이 대화에서 그 PR 의 머지를 직접 허락한 실행에만 쓴다.
+
 ## 준비 (저장소당 한 번)
 
 1. `scripts/config.example.json` 을 `<repo>/.claude/pr-pipeline.json` 으로 복사해 고친다.
    - `base`: 기준 브랜치 · `checks`: 몇 분 안에 끝나는 검사 명령 · `check_env`: 검사용 환경변수
-   - `auto_merge`: **처음엔 `false`** — 판정만 몇 번 보고 믿게 되면 켠다
+   - `auto_merge`: **`false`** — 머지는 사용자 확답 뒤에(위 «사용자 확답»)
    - `protected_paths`: 사람이 꼭 볼 경로(훅·CI 설정·마이그레이션 등) · `after_merge`: 머지 뒤 명령(`{branch}`)
 2. 사용자 공통 규칙 파일이 있으면 리뷰어와 본문 검사가 같이 읽는다([[standards-review]] "두 층").
 3. `claude`(Claude Code CLI)와 `gh`(로그인)가 있어야 한다.
+4. **비용 점검 (헌법 C21)** — 한 번 돌 때 `claude -p` 를 리뷰 1번 + 판정 `door_runs`번(기본 3) 부른다. 첫 실행 전에:
+   - ① 모델 확인: `review.model`(비우면 CLI 기본 모델)의 단가를 공식 가격표에서, 구독이면 남은 한도를 사용량 화면에서 본다. 못 보면 «확인 못 함»으로 적는다.
+   - ② 최소 1건: `--dry-run` 한 번을 돌리고 사용량 화면에서 전후 차이로 실제 비용·한도 소모를 잰다. 스크립트는 비용을 기록하지 않는다.
+   - ③ 확답: (1건 비용 × 돌릴 횟수)로 예상액과 멈춤선(넘으면 멈출 금액·한도)을 사용자에게 보여 확답을 받고 모델을 정한다.
+   - 실행 중 멈춤선을 넘을 것 같으면 멈추고 묻는다.
 
 ## 쓰는 법
 
 ```bash
-python ~/.claude/skills/pr-pipeline/scripts/pr_pipeline.py run --dry-run
+python <my-skills>/.claude/skills/pr-pipeline/scripts/pr_pipeline.py run --dry-run
 ```
 
 ```bash
-python ~/.claude/skills/pr-pipeline/scripts/pr_pipeline.py run
+python <my-skills>/.claude/skills/pr-pipeline/scripts/pr_pipeline.py run
 ```
 
 - 먼저 `--dry-run`: push 하지 않고 검사·리뷰·본문·판정까지(CI 는 안 봄).
