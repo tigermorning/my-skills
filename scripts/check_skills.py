@@ -11,7 +11,10 @@ Each check turns a rule that used to live only in review comments into a failure
 - a skill with evals (scripts/skill-evals/<skill>/evals.json) has last_run.json there
   whose skill_sha256 matches the current SKILL.md, so a skill edit without a fresh
   eval run fails. Evals live outside the skill dir so agents reading a skill cannot
-  find the tasks and fixtures it is graded on
+  find the tasks and fixtures it is graded on. A mechanical edit (path, option name,
+  frontmatter) passes instead when last_run.json has a "mechanical" entry for the current
+  SKILL.md and the diff from the evaluated text is within the line limit
+  (scripts/skill-evals/record_mechanical.py; the diff is recounted here from git history)
 - code comments in scripts carry the reason, not history: no dates and no
   who-said-it provenance (agents tend to write irrelevant history as comments)
 - the user-wide copies in ~/.claude/skills match the repo (local only, skipped when CI is
@@ -88,11 +91,18 @@ def check_skill_md(skill_dir, names):
             err(rel, f"[[{link}]] does not match any skill in .claude/skills")
 
 
-def load_graders():
-    spec = importlib.util.spec_from_file_location("grade", ROOT / "scripts/skill-evals/grade.py")
+def load_module(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
+
+
+def load_graders():
+    return load_module("grade", ROOT / "scripts/skill-evals/grade.py")
+
+
+mechanical = load_module("record_mechanical", EVALS / "record_mechanical.py")
 
 
 def check_evals(skill_dir, grade):
@@ -143,12 +153,20 @@ def check_eval_freshness(skill_dir):
     rel = (evals / "last_run.json").relative_to(ROOT)
     current = hashlib.sha256((skill_dir / "SKILL.md").read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     try:
-        recorded = json.loads((evals / "last_run.json").read_text(encoding="utf-8")).get("skill_sha256")
+        record = json.loads((evals / "last_run.json").read_text(encoding="utf-8"))
     except FileNotFoundError:
         return err(rel, "missing: run the evals and record the result")
-    if recorded != current:
-        err(rel, "SKILL.md changed since the last eval run; rerun the evals and update last_run.json "
-                 f"(python scripts/skill-evals/record_run.py {skill_dir.name} ...)")
+    if record.get("skill_sha256") == current:
+        return
+    if record.get("mechanical"):
+        problem = mechanical.check(ROOT, skill_dir.name, record, (skill_dir / "SKILL.md").read_bytes())
+        if problem is None:
+            return
+        return err(rel, f"mechanical entry rejected: {problem}")
+    err(rel, "SKILL.md changed since the last eval run; rerun the evals and update last_run.json "
+             f"(python scripts/skill-evals/record_run.py {skill_dir.name} ...), or, for an edit that "
+             f"does not change what an agent does, python scripts/skill-evals/record_mechanical.py "
+             f"{skill_dir.name} --reason '...')")
 
 
 HISTORY = re.compile(r"\b20\d\d-\d\d-\d\d\b|\buser said\b|사용자가 말|님이 말", re.I)
