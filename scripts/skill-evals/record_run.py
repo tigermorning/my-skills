@@ -6,6 +6,7 @@ Usage:
 Writes scripts/skill-evals/<skill>/last_run.json with the SKILL.md hash, so
 check_skills.py can tell when a skill was edited without rerunning its evals.
 Only run this after the evals actually ran on the current SKILL.md.
+Rewrites the whole record, so a mechanical entry from record_mechanical.py is dropped.
 """
 import argparse
 import hashlib

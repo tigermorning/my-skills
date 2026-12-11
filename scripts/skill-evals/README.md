@@ -9,7 +9,7 @@ Lauren Tan(Cursor)의 "eval은 스킬의 유닛 테스트" 방식을 따랐다.
 |---|---|
 | `scripts/skill-evals/<스킬>/evals.json` | 과제 프롬프트, 기대 결과, 채점 항목 |
 | `scripts/skill-evals/<스킬>/fixtures/` | 과제에 쓰는 입력 파일 (서버, CSV, 기사 등) |
-| `scripts/skill-evals/<스킬>/last_run.json` | 마지막 eval 실행 기록. SKILL.md 해시가 다르면 CI가 실패한다 |
+| `scripts/skill-evals/<스킬>/last_run.json` | 마지막 eval 실행 기록. SKILL.md 해시가 다르면 CI가 실패한다(아래 «기계적 수정» 기록이 있으면 예외) |
 | `scripts/skill-evals/grade.py` | 기계 채점 스크립트 (파일 결과 + transcript 순서) |
 
 채점 항목의 `check` 값은 세 가지다.
@@ -53,6 +53,23 @@ python scripts/skill-evals/run_evals.py --skill verify-by-running     --models h
 - `--rejudge-all`: 판정이 있는 실행도 모두 다시 심판한다.
 
 기계 채점만 다시 하려면 `python scripts/skill-evals/grade.py <eval-name> <작업 폴더> <transcript.jsonl>`.
+
+## 기계적 수정 — 평가 없이 기록
+
+에이전트 행동이 안 바뀌는 수정(경로 오타, 옵션 이름, 머리말 한 줄)은 유료 평가를 다시 돌리지 않고 기록한다.
+
+```bash
+python scripts/skill-evals/record_mechanical.py feature-map --reason "preflight.py 경로 오타"
+```
+
+- 하는 일:
+  1. `last_run.json`의 해시와 같은 SKILL.md를 git 이력에서 찾는다(마지막으로 평가한 글).
+  2. 그 글과 지금 SKILL.md의 바뀐 줄 수(삭제+추가)를 센다. 평가 이후 누적이다.
+  3. 12줄을 넘으면 거부한다. 그때는 평가를 다시 돌린다.
+  4. `last_run.json`에 `mechanical` 항목(지금 해시, 바뀐 줄 수, 까닭)을 쓴다.
+- CI(`check_skills.py`)는 git 이력에서 줄 수를 다시 센다. 손으로 고친 항목이나 기록 뒤의 추가 수정은 실패한다. 그래서 CI는 `fetch-depth: 0`으로 받는다.
+- 진짜 평가를 기록하면(`record_run.py`, `run_evals.py --record`) `mechanical` 항목은 사라진다.
+- 짧아도 기계적이 아닌 것: 절차 단계·조건·순서, 에이전트가 따라 하는 문구. 예를 들어 «실행 후 임시 파일을 정리하라»를 고치는 것은 행동을 바꾸므로 평가 대상이다.
 
 ## 결과 (2026-09-24, 심판 Opus. 1·2회차 실행 모델은 Sonnet, 3회차는 Haiku·Sonnet·Opus)
 
