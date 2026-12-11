@@ -1,6 +1,7 @@
 ---
 name: pr-pipeline
 description: Run a finished feature branch through the whole PR pipeline so a person only reads the PRs that need one - repo checks, a headless review agent (claude -p, no shell, writes only fix files and the body) whose sure fixes the pipeline commits, with questions and the PR body, the pr-merge-danger body check against the real diff and the user's one-way rules, push and PR, CI, then a merge verdict. Auto-merges only when the repo opted in and every condition holds (checks and CI green, two-way door, no one-way signal, no review question, small, no protected path); otherwise the PR stays open with the reasons as a comment. Use when an agent finishes work on a branch, when the user says to open or ship a PR, when agent PRs pile up, or when setting up "humans only review one-way doors" for a repo. Needs <repo>/.claude/pr-pipeline.json.
+disable-model-invocation: true
 ---
 
 # PR Pipeline — 사람은 판정이 보낸 PR 만 본다

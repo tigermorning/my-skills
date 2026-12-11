@@ -1,6 +1,7 @@
 ---
 name: review-retro
 description: Retrospective that turns human feedback into guards so the same review comment is never written twice. Feed it one agent session, a PR plus its session, or the last week of merged PRs and sessions; it collects what the human corrected, finds remarks made more than once (bundled collect_feedback.py reads gh PR reviews and Claude Code transcripts), and proposes, in severity order, where each lesson should live - automated check (lint, hook, CI, merge gate) first, CODING_STANDARDS.md only for judgment calls, a pointer in AGENTS.md/CLAUDE.md when the agent could not find something, a cheaper tool when calls were wasteful, and deletions when steering files or skills are bloated or have no effect. Suggests only; applies changes after the user approves. Use at the end of a work unit, weekly, after a painful review, or when the user says they keep repeating themselves.
+disable-model-invocation: true
 ---
 
 # Review Retro — 같은 지적을 두 번 쓰지 않기
