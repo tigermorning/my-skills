@@ -4,5 +4,11 @@
   "model": "haiku,sonnet",
   "passed": 132,
   "total": 140,
-  "note": "run_evals.py: 60 runs, repeat=5 per eval (3 batches), judge=opus, 0 INVALID; skill config only"
+  "note": "run_evals.py: 60 runs, repeat=5 per eval (3 batches), judge=opus, 0 INVALID; skill config only",
+  "mechanical": {
+    "skill_sha256": "9a3fb73f9b90900968857b474583f2ad94fb7e7982698c3e1ecfc06909f574d4",
+    "changed_lines": 2,
+    "reason": "근거 문서 경로 고침",
+    "date": "2026-12-25"
+  }
 }
