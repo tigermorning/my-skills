@@ -1,14 +1,8 @@
 {
-  "skill_sha256": "b4e59932b306620d1c0df338d14e2fb2fe085ab20636ea10bf54609c33c487aa",
-  "date": "2026-09-25",
-  "model": "claude-sonnet-5,claude-opus-5-5,claude-haiku-4-5",
-  "passed": 43,
-  "total": 43,
-  "note": "iteration 3 after the 1st revision: 2 evals x 3 models (6 runs), script checks only; 2 checks of one run excluded because the grader cleaned up the user server first",
-  "mechanical": {
-    "skill_sha256": "7db165844653516a18fdce78691aa8bdbf388595d5bf947748df962a25dbc35e",
-    "changed_lines": 4,
-    "reason": "근거 문서 경로 고침, 옵션 이름 --port → --user-port",
-    "date": "2026-12-25"
-  }
+  "skill_sha256": "458ad73ba3fffc41f864d83ceb470f243de16bae81e37765fc58861846846b8b",
+  "date": "2026-12-25",
+  "model": "haiku,sonnet",
+  "passed": 68,
+  "total": 68,
+  "note": "run_evals.py: 8 runs, repeat=2, judge=opus"
 }
