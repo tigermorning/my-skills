@@ -4,5 +4,11 @@
   "model": "haiku,sonnet",
   "passed": 255,
   "total": 280,
-  "note": "run_evals.py: 20 runs, repeat=5, judge=opus"
+  "note": "run_evals.py: 20 runs, repeat=5, judge=opus",
+  "mechanical": {
+    "skill_sha256": "3dde7e328c8a377b8aa302fe5d22a31ed21eb8593df706bb893c2b8ac8ab8e4f",
+    "changed_lines": 2,
+    "reason": "근거 문서 경로 고침",
+    "date": "2026-12-25"
+  }
 }

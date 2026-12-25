@@ -7,7 +7,7 @@ description: Prove a change or a bug report by actually running the software the
 
 코드를 읽는 건 검증이 아니다. 사용자가 닿는 방식 그대로 **실행해서** 확인하고, 본 것을 증거로
 남긴다. 이게 에이전트를 믿게 만드는 첫 번째 도구다.
-(근거: `~/.claude/references/agent-trust-lauren-tan.md` 2부)
+(근거: `~/Documents/harness/harness-baseline/claude/references/agent-trust-lauren-tan.md` 2부)
 
 ## 왜 필요한가
 
@@ -40,7 +40,7 @@ description: Prove a change or a bug report by actually running the software the
 아무것도 바꾸기 전에 확인한다.
 
 ```bash
-python <my-skills>/.claude/skills/verify-by-running/scripts/preflight.py --port <내가 쓸 포트> [--port <사용자 포트>]
+python <my-skills>/.claude/skills/verify-by-running/scripts/preflight.py --port <내가 쓸 포트> [--user-port <사용자 포트>]
 ```
 
 - 확인하는 것:
