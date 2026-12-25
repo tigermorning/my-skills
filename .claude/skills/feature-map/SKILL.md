@@ -16,7 +16,7 @@ UI가 있는 프로젝트에 `FEATURE_MAP.md`를 둔다. 에이전트는 이 파
 
 기능별로 "가는 길"을 적어 두면 모호한 보고나 스크린샷만으로도 재현 절차에 바로 닿는다.
 이 파일이 곧 **검증의 기준 자료**다. 변경이 동작하는지, 아무것도 깨지지 않았는지 증명할 때
-이 파일을 따른다. (근거: Lauren Tan의 Glass 피처 맵. `~/.claude/references/agent-trust-lauren-tan.md` 3부)
+이 파일을 따른다. (근거: Lauren Tan의 Glass 피처 맵. `~/Documents/harness/harness-baseline/claude/references/agent-trust-lauren-tan.md` 3부)
 
 ## 제일 중요한 원칙: 쓰는 법을 적고, 만든 법은 적지 않는다
 
