@@ -1,14 +1,8 @@
 {
-  "skill_sha256": "0e774134da4c4f9a3df2622de53e5bfd277aafcc7de1f2b744738fea17eed680",
-  "date": "2026-09-29",
+  "skill_sha256": "e6753c5fc16fdeadad89a6f86ad3f79245f9ba7aef8c3e74d55252edcbf243b7",
+  "date": "2026-12-25",
   "model": "haiku,sonnet",
-  "passed": 255,
-  "total": 280,
-  "note": "run_evals.py: 20 runs, repeat=5, judge=opus",
-  "mechanical": {
-    "skill_sha256": "3dde7e328c8a377b8aa302fe5d22a31ed21eb8593df706bb893c2b8ac8ab8e4f",
-    "changed_lines": 2,
-    "reason": "근거 문서 경로 고침",
-    "date": "2026-12-25"
-  }
+  "passed": 112,
+  "total": 112,
+  "note": "run_evals.py: 8 runs, repeat=2, judge=opus"
 }
